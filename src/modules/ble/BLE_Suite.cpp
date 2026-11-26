@@ -288,6 +288,9 @@ const FastPairModelInfo fastpair_models[] = {
 // BLE State Manager - FIXED: Always init, handle deinit'd stack
 //=============================================================================
 
+// 本次开机内 BLE 控制器是否已经成功起来过（起来过就说明内存条件满足，重现初始化不必再拦）
+static bool s_bleEverUp = false;
+
 bool BLEStateManager::initBLE(const String &name, int powerLevel) {
     if (bleInitialized) {  // 已初始化就别再走内存门槛，直接复用
         currentDeviceName = name;
@@ -305,9 +308,11 @@ bool BLEStateManager::initBLE(const String &name, int powerLevel) {
         }
     }
 
-    if (!radioHasMemForBle()) {
-        displayError("Low RAM: free WiFi/SD first", true);
-        return false;
+    if (!s_bleEverUp) {  // 只有第一次拉起控制器时做连续 DMA 检查
+        if (!radioHasMemForBle()) {
+            displayError("Low RAM: free WiFi/SD first", true);
+            return false;
+        }
     }
 
     std::string nameStr = name.c_str();
@@ -316,6 +321,7 @@ bool BLEStateManager::initBLE(const String &name, int powerLevel) {
 
     currentDeviceName = name;
     bleInitialized = true;
+    s_bleEverUp = true;
     return true;
 }
 
