@@ -289,6 +289,11 @@ const FastPairModelInfo fastpair_models[] = {
 //=============================================================================
 
 bool BLEStateManager::initBLE(const String &name, int powerLevel) {
+    if (bleInitialized) {  // 已初始化就别再走内存门槛，直接复用
+        currentDeviceName = name;
+        Serial.println("[GATE-ble] already initialized, reuse");
+        return true;
+    }
     if (FORCE_RADIO_TEARDOWN_ON_SWITCH) {
         if (WiFi.getMode() != WIFI_MODE_NULL || wifiConnected) {
             if (wifiConnected) {
