@@ -142,7 +142,7 @@ bool ble_scan_setup() {
     // 栈已经起来了就直接复用：再 init 一遍会额外吃一份 host 栈，
     // 也会在内存已经变紧之后再过一次 48 KiB 连续 DMA 门槛。
     if (!is_ble_inited) {
-        if (!radioHasMemForBle()) {
+        if (!NimBLEDevice::isInitialized() && !radioHasMemForBle()) {
             displayError("Low RAM: free WiFi/SD first", true);
             returnToMenu = true;
             return false;

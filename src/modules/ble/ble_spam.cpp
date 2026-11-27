@@ -502,7 +502,7 @@ void ibeacon(const char *DeviceName, const char *BEACON_UUID, int ManufacturerId
 
     // Same DMA-memory guard as bleSpamInitAdvertiser: a half-initialized
     // controller crashes on the first advertisement call
-    if (!radioHasMemForBle()) {
+    if (!NimBLEDevice::isInitialized() && !radioHasMemForBle()) {
         displayError("Low RAM: free WiFi/SD first", true);
         return;
     }
@@ -1549,7 +1549,7 @@ static bool bleSpamInitAdvertiser(
     // BLE controller init mallocs a big contiguous DMA block; on low-memory
     // boards (e.g. after Wi-Fi/SD churn) it fails half-initialized and the
     // first advertisement call crashes. Same guard as BLE_Suite/ble_common.
-    if (!radioHasMemForBle()) {
+    if (!NimBLEDevice::isInitialized() && !radioHasMemForBle()) {
         displayError("Low RAM: free WiFi/SD first", true);
         return false;
     }

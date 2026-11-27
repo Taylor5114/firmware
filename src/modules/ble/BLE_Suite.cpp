@@ -308,7 +308,7 @@ bool BLEStateManager::initBLE(const String &name, int powerLevel) {
         }
     }
 
-    if (!s_bleEverUp) {  // 只有第一次拉起控制器时做连续 DMA 检查
+    if (!s_bleEverUp && !NimBLEDevice::isInitialized()) {  // 真的要新建控制器时才查连续 DMA
         if (!radioHasMemForBle()) {
             displayError("Low RAM: free WiFi/SD first", true);
             return false;

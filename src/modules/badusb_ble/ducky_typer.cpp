@@ -629,7 +629,8 @@ void ducky_startKb(HIDInterface *&hid, bool ble, int functionId) {
     if (hid == nullptr) {
         Serial.printf("Creating new HID instance for BLE=%d\n", ble);
         if (ble) {
-            if (!radioHasMemForBle()) {
+            // 只有真的要新建控制器时才查连续 DMA；栈已经在跑就跳过
+            if (!NimBLEDevice::isInitialized() && !radioHasMemForBle()) {
                 displayError("Low RAM: free WiFi/SD first", true);
                 returnToMenu = true;
                 return;
