@@ -56,8 +56,24 @@ static inline bool radioHasMemForWifi() {
     return radioLargestDmaBlock() >= RADIO_WIFI_MIN_DMA_BLOCK;
 }
 
+// 本 boot 内 BLE 控制器是否已经成功起来过。
+// 放在 inline 函数的函数内 static 里：C++11 起保证整个程序只有一份实例，
+// 不会像普通 static 变量那样每个编译单元各有一份。
+static inline bool &radioBleEverUpFlag() {
+    static bool up = false;
+    return up;
+}
+static inline void radioBleMarkUp() { radioBleEverUpFlag() = true; }
+
 static inline bool radioHasMemForBle() {
     // return true; // uncomment to disable it
+    // 本 boot 已经成功起过一次控制器：同一块内存池证明过可用，
+    // 退出后重新进入（deinit -> init）不必再受 48 KiB 连续块限制。
+    if (radioBleEverUpFlag()) {
+        Serial.println("[RAM] BLE controller already brought up this boot, gate skipped");
+        return true;
+    }
+
     if (radioLargestDmaBlock() >= RADIO_BLE_MIN_DMA_BLOCK) return true;
 
     // Not enough DMA memory - first hand the SDR bank back to the heap

@@ -148,6 +148,7 @@ bool ble_scan_setup() {
             return false;
         }
         BLEDevice::init("");
+        radioBleMarkUp();
         is_ble_inited = true;
     }
 

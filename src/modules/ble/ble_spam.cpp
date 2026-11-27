@@ -510,6 +510,7 @@ void ibeacon(const char *DeviceName, const char *BEACON_UUID, int ManufacturerId
     // FIX: Always init - if already init'd, it's a no-op
     // This handles the case where another module deinit'd the stack
     BLEDevice::init(DeviceName);
+    radioBleMarkUp();
     vTaskDelay(5 / portTICK_PERIOD_MS);
     esp_ble_tx_power_set(ESP_BLE_PWR_TYPE_ADV, MAX_TX_POWER);
 

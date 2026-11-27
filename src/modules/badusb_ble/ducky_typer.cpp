@@ -657,9 +657,11 @@ void ducky_startKb(HIDInterface *&hid, bool ble, int functionId) {
             if (!NimBLEDevice::isInitialized()) {
                 Serial.println("[ducky_startKb] Initializing BLE stack...");
                 NimBLEDevice::init(std::string(deviceName.c_str()));
+                radioBleMarkUp();  // 记录下来，退出后重新进入时门槛直接放行
                 Serial.println("[ducky_startKb] BLE stack initialized");
                 delay(50);
             } else {
+                radioBleMarkUp();
                 Serial.println("[ducky_startKb] BLE stack already initialized");
                 // Stop any existing advertising
                 if (NimBLEDevice::getAdvertising()) {
